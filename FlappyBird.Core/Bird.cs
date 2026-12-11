@@ -15,7 +15,7 @@ namespace FlappyBird.Core
 
         public float Velocity;
 
-        public float Gravity = 1f;
+        public float Gravity = 1f; 
 
         public float JumpForce = -12f;
 
