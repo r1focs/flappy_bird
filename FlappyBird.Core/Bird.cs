@@ -63,7 +63,7 @@ namespace FlappyBird.Core
         /// <summary>
         /// Совершает прыжок (импульс вверх).
         /// </summary>
-        public void Jump()
+        public void Jump() 
         {
             try
             {
