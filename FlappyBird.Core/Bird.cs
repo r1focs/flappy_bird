@@ -45,7 +45,7 @@ namespace FlappyBird.Core
         }
 
         /// <summary>
-        /// Обновляет положение птицы под действием гравитации.
+        /// Обновляет положение птицы под действием гравитации. 
         /// </summary>
         public void Update()
         {
@@ -56,7 +56,7 @@ namespace FlappyBird.Core
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Bird update error: " + ex.Message);
+                Console.WriteLine("Bird update error: " + ex.Message); 
             }
         }
 
