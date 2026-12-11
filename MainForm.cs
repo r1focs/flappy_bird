@@ -1,20 +1,75 @@
-﻿using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
+﻿using FlappyBird.Core;
+using System;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Drawing.Printing;
+using System.IO;
 using System.Windows.Forms;
 
-namespace flappy_bird
+namespace FlappyBird.App
 {
     public partial class MainForm : Form
     {
         public MainForm()
         {
-            InitializeComponent();
+            try
+            {
+                InitializeComponent();
+                LoadBackground();
+
+                btnEasy.Click += (s, e) => { GameSettings.Difficulty = 1; UpdateButtons(); };
+                btnNormal.Click += (s, e) => { GameSettings.Difficulty = 2; UpdateButtons(); };
+                btnHard.Click += (s, e) => { GameSettings.Difficulty = 3; UpdateButtons(); };
+
+                btnPlay.Click += (s, e) =>
+                {
+                    try { Hide(); var g = new GameForm(); g.FormClosed += (s2, e2) => Show(); g.Show(); }
+                    catch (Exception ex) { Show(); MessageBox.Show("Error opening game: " + ex.Message); }
+                };
+
+                btnSettings.Click += (s, e) =>
+                {
+                    try { Hide(); var settings = new SettingsForm(); settings.FormClosed += (s2, e2) => Show(); settings.Show(); }
+                    catch (Exception ex) { Show(); MessageBox.Show("Error opening settings: " + ex.Message); }
+                };
+
+                btnExit.Click += (s, e) => Close();
+                UpdateButtons();
+            }
+            catch (Exception ex) { MessageBox.Show("Main menu init error: " + ex.Message); }
         }
+
+        private void LoadBackground()
+        {
+            try
+            {
+                string path = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Image", "back.png");
+                if (File.Exists(path))
+                {
+                    BackgroundImage = Image.FromFile(path);
+                    BackgroundImageLayout = ImageLayout.Stretch;
+                }
+            }
+            catch { }
+        }
+
+        private void UpdateButtons()
+        {
+            try
+            {
+                btnEasy.BackColor = GameSettings.Difficulty == 1 ? Color.Gold : Color.White;
+                btnNormal.BackColor = GameSettings.Difficulty == 2 ? Color.Gold : Color.White;
+                btnHard.BackColor = GameSettings.Difficulty == 3 ? Color.Gold : Color.White;
+            }
+            catch (Exception ex) { MessageBox.Show("Update buttons error: " + ex.Message); }
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            try { GameSettings.Save(); }
+            catch (Exception ex) { MessageBox.Show("Save settings error: " + ex.Message); }
+            base.OnFormClosing(e);
+        }
+
+
     }
 }
