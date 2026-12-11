@@ -22,7 +22,7 @@ namespace FlappyBird.Core
         /// <summary> 
         /// Загружает настройки из файла settings.txt.
         /// </summary>
-        public static void Load()
+        public static void Load() 
         {
             try
             {
