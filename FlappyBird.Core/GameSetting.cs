@@ -19,7 +19,7 @@ namespace FlappyBird.Core
         /// <summary>Текущая громкость (от 0 до 100).</summary>
         public static int Volume = 80;
 
-        /// <summary>
+        /// <summary> 
         /// Загружает настройки из файла settings.txt.
         /// </summary>
         public static void Load()
