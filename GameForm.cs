@@ -82,7 +82,7 @@ namespace FlappyBird.App
                 sndWing = LoadSnd(dir, "wing.wav");
                 sndHit = LoadSnd(dir, "hit.wav");
                 sndPoint = LoadSnd(dir, "point.wav");
-                sndDie = LoadSnd(dir, "die.wav");
+                sndDie = LoadSnd(dir, "die.wav"); 
                 sndCoin = LoadSnd(dir, "coin.wav");
                 sndMusic = LoadSnd(dir, "music.wav");
             }
