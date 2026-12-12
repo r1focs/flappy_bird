@@ -19,10 +19,16 @@ namespace FlappyBird.Core
         /// <summary>Текущая громкость (от 0 до 100).</summary>
         public static int Volume = 80;
 
+        /// <summary>
+        /// Событие: громкость изменилась. На него подписывается GameForm,
+        /// чтобы менять громкость музыки «на лету».
+        /// </summary>
+        public static event Action VolumeChanged;
+
         /// <summary> 
         /// Загружает настройки из файла settings.txt.
         /// </summary>
-        public static void Load() 
+        public static void Load()
         {
             try
             {
@@ -55,6 +61,15 @@ namespace FlappyBird.Core
             {
                 MessageBox.Show("Error saving settings: " + ex.Message);
             }
+        }
+
+        /// <summary>
+        /// Устанавливает громкость (0..100) и оповещает подписчиков.
+        /// </summary>
+        public static void SetVolume(int v)
+        {
+            Volume = Math.Max(0, Math.Min(100, v));
+            VolumeChanged?.Invoke();
         }
     }
 }

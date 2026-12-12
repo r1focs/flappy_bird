@@ -82,7 +82,7 @@ namespace FlappyBird.App
                 sndWing = LoadSnd(dir, "wing.wav");
                 sndHit = LoadSnd(dir, "hit.wav");
                 sndPoint = LoadSnd(dir, "point.wav");
-                sndDie = LoadSnd(dir, "die.wav"); 
+                sndDie = LoadSnd(dir, "die.wav");
                 sndCoin = LoadSnd(dir, "coin.wav");
                 sndMusic = LoadSnd(dir, "music.wav");
             }
@@ -106,7 +106,7 @@ namespace FlappyBird.App
             return null;
         }
         private SoundPlayer LoadSnd(string d, string f)
-        { 
+        {
             try { string p = Path.Combine(d, f); if (!File.Exists(p)) return null; var s = new SoundPlayer(p); s.LoadAsync(); return s; }
             catch { return null; }
         }
@@ -397,7 +397,7 @@ namespace FlappyBird.App
         {
             try
             {
-                using (var b = new SolidBrush(bg)) g.FillRectangle(b, r);
+                using (var b = new SolidBrush(bg)) g.FillRectangle(b, r); 
                 using (var p = new Pen(Color.FromArgb(84, 56, 71), 6)) g.DrawRectangle(p, r);
                 using (var f = new Font("Segoe UI", 24, FontStyle.Bold))
                 {
