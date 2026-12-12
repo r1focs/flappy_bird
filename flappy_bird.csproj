@@ -82,5 +82,11 @@
   <ItemGroup>
     <None Include="App.config" />
   </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="FlappyBird.Core\FlappyBird.Core.csproj">
+      <Project>{5bdb63fa-0ff1-4bee-a89f-395cc563cd59}</Project>
+      <Name>FlappyBird.Core</Name>
+    </ProjectReference>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
 </Project>
