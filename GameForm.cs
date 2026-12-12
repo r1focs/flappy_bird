@@ -398,7 +398,7 @@ namespace FlappyBird.App
             try
             {
                 using (var b = new SolidBrush(bg)) g.FillRectangle(b, r); 
-                using (var p = new Pen(Color.FromArgb(84, 56, 71), 6)) g.DrawRectangle(p, r);
+                using (var p = new Pen(Color.FromArgb(84, 56, 71), 6)) g.DrawRectangle(p, r); 
                 using (var f = new Font("Segoe UI", 24, FontStyle.Bold))
                 {
                     var sz = g.MeasureString(text, f);
