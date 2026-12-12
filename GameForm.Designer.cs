@@ -1,4 +1,4 @@
-﻿namespace flappy_bird
+﻿namespace FlappyBird.App
 {
     partial class GameForm
     {
