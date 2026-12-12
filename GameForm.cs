@@ -106,7 +106,7 @@ namespace FlappyBird.App
             return null;
         }
         private SoundPlayer LoadSnd(string d, string f)
-        {
+        { 
             try { string p = Path.Combine(d, f); if (!File.Exists(p)) return null; var s = new SoundPlayer(p); s.LoadAsync(); return s; }
             catch { return null; }
         }
