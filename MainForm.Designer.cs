@@ -27,8 +27,8 @@
             this.btnPlay = new System.Windows.Forms.Button();
             this.btnSettings = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
-            this.lblTitle = new System.Windows.Forms.PictureBox();
-            ((System.ComponentModel.ISupportInitialize)(this.lblTitle)).BeginInit();
+            this.pictureBox1 = new System.Windows.Forms.PictureBox();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
             // 
             // lblChoose
@@ -107,23 +107,23 @@
             this.btnExit.Text = "EXIT";
             this.btnExit.UseVisualStyleBackColor = false;
             // 
-            // lblTitle
+            // pictureBox1
             // 
-            this.lblTitle.BackColor = System.Drawing.Color.Transparent;
-            this.lblTitle.Image = ((System.Drawing.Image)(resources.GetObject("lblTitle.Image")));
-            this.lblTitle.Location = new System.Drawing.Point(160, 41);
-            this.lblTitle.Name = "lblTitle";
-            this.lblTitle.Size = new System.Drawing.Size(431, 195);
-            this.lblTitle.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
-            this.lblTitle.TabIndex = 8;
-            this.lblTitle.TabStop = false;
+            this.pictureBox1.BackColor = System.Drawing.Color.Transparent;
+            this.pictureBox1.Image = ((System.Drawing.Image)(resources.GetObject("pictureBox1.Image")));
+            this.pictureBox1.Location = new System.Drawing.Point(176, 41);
+            this.pictureBox1.Name = "pictureBox1";
+            this.pictureBox1.Size = new System.Drawing.Size(431, 195);
+            this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
+            this.pictureBox1.TabIndex = 9;
+            this.pictureBox1.TabStop = false;
             // 
             // MainForm
             // 
             this.BackgroundImage = ((System.Drawing.Image)(resources.GetObject("$this.BackgroundImage")));
             this.BackgroundImageLayout = System.Windows.Forms.ImageLayout.Stretch;
             this.ClientSize = new System.Drawing.Size(800, 750);
-            this.Controls.Add(this.lblTitle);
+            this.Controls.Add(this.pictureBox1);
             this.Controls.Add(this.lblChoose);
             this.Controls.Add(this.btnEasy);
             this.Controls.Add(this.btnNormal);
@@ -137,11 +137,11 @@
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Flappy Bird - Menu";
-            ((System.ComponentModel.ISupportInitialize)(this.lblTitle)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
 
         }
 
-        private System.Windows.Forms.PictureBox lblTitle;
+        private System.Windows.Forms.PictureBox pictureBox1;
     }
 }

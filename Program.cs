@@ -1,22 +1,35 @@
-﻿using System;
+﻿using FlappyBird.Core;
+using System;
 using System.Collections.Generic;
+using System.Drawing.Printing;
 using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Forms;
 
-namespace flappy_bird
+namespace FlappyBird.App
 {
-    internal static class Program
+    /// <summary>
+    /// Главный класс приложения (точка входа).
+    /// </summary>
+    static class Program
     {
         /// <summary>
-        /// The main entry point for the application.
+        /// Главная точка входа для приложения.
         /// </summary>
         [STAThread]
         static void Main()
         {
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.Run(new MainForm());
+            try
+            {
+                Application.EnableVisualStyles();
+                Application.SetCompatibleTextRenderingDefault(false);
+                GameSettings.Load();
+                Application.Run(new MainForm());
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Startup Error: " + ex.Message);
+            }
         }
     }
 }
