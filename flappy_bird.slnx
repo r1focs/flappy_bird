@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="FlappyBird.Core/FlappyBird.Core.csproj" />
-  <Project Path="flappy_bird.csproj" />
+  <Project Path="FlappyBird.Core/FlappyBird.Core.csproj" Id="5bdb63fa-0ff1-4bee-a89f-395cc563cd59" />
+  <Project Path="flappy_bird.csproj" Id="f62a49d3-eb9b-4f61-8a8a-10b723401091" />
 </Solution>
