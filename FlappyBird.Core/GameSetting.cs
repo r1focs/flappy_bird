@@ -14,25 +14,35 @@ namespace FlappyBird.Core
 
         private static int _volume = 80;
 
-        /// <summary>Текущая громкость (от 0 до 100).</summary>
+        /// <summary>
+        /// Текущая громкость (от 0 до 100).
+        /// При изменении вызывает событие <see cref="VolumeChanged"/>.
+        /// </summary>
         public static int Volume
         {
             get => _volume;
             set
             {
                 int v = Math.Max(0, Math.Min(100, value));
-                if (v == _volume) return;
+
+                if (v == _volume)
+                {
+                    return;
+                }
+
                 _volume = v;
                 VolumeChanged?.Invoke();
             }
         }
 
         /// <summary>
-        /// Событие: громкость изменилась. На него подписываются формы,
-        /// чтобы менять громкость звуков «на лету».
+        /// Событие, возникающее при изменении громкости.
         /// </summary>
         public static event Action VolumeChanged;
 
+        /// <summary>
+        /// Полный путь к файлу настроек.
+        /// </summary>
         private static string SettingsPath =>
             Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "settings.txt");
 
@@ -46,10 +56,18 @@ namespace FlappyBird.Core
                 if (File.Exists(SettingsPath))
                 {
                     var lines = File.ReadAllLines(SettingsPath);
+
                     foreach (var line in lines)
                     {
-                        if (line.StartsWith("vol=")) Volume = int.Parse(line.Substring(4));
-                        if (line.StartsWith("diff=")) Difficulty = int.Parse(line.Substring(5));
+                        if (line.StartsWith("vol="))
+                        {
+                            Volume = int.Parse(line.Substring(4));
+                        }
+
+                        if (line.StartsWith("diff="))
+                        {
+                            Difficulty = int.Parse(line.Substring(5));
+                        }
                     }
                 }
             }
@@ -77,6 +95,10 @@ namespace FlappyBird.Core
         /// <summary>
         /// Устанавливает громкость (0..100) и оповещает подписчиков.
         /// </summary>
-        public static void SetVolume(int v) => Volume = v;
+        /// <param name="v">Новое значение громкости.</param>
+        public static void SetVolume(int v)
+        {
+            Volume = v;
+        }
     }
 }

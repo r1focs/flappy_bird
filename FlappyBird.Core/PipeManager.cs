@@ -1,14 +1,21 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Drawing;
 
 namespace FlappyBird.Core
 {
     /// <summary>Тип препятствия или лута.</summary>
-    public enum ObstacleType { Pipe, Coin, Shield }
+    public enum ObstacleType
+    {
+        /// <summary>Труба (препятствие).</summary>
+        Pipe,
+
+        /// <summary>Монетка (бонус).</summary>
+        Coin,
+
+        /// <summary>Щит (защита).</summary>
+        Shield
+    }
 
     /// <summary>Класс препятствия.</summary>
     public class Obstacle
@@ -56,6 +63,8 @@ namespace FlappyBird.Core
         /// <summary>
         /// Инициализирует менеджер препятствий.
         /// </summary>
+        /// <param name="worldHeight">Высота мира.</param>
+        /// <param name="groundHeight">Высота земли.</param>
         public PipeManager(int worldHeight, int groundHeight)
         {
             try
@@ -81,19 +90,32 @@ namespace FlappyBird.Core
                 if (chance < 15) // 15% шанс на монетку
                 {
                     int randomY = _rnd.Next(100, WorldHeight - GroundHeight - 100);
-                    _obstacles.Add(new Obstacle { Pos = new Point(WorldHeight, randomY), Type = ObstacleType.Coin });
+                    _obstacles.Add(new Obstacle
+                    {
+                        Pos = new Point(WorldHeight, randomY),
+                        Type = ObstacleType.Coin
+                    });
                 }
                 else if (chance < 25) // 10% шанс на щит (защиту)
                 {
                     int randomY = _rnd.Next(100, WorldHeight - GroundHeight - 100);
-                    _obstacles.Add(new Obstacle { Pos = new Point(WorldHeight, randomY), Type = ObstacleType.Shield });
+                    _obstacles.Add(new Obstacle
+                    {
+                        Pos = new Point(WorldHeight, randomY),
+                        Type = ObstacleType.Shield
+                    });
                 }
                 else // 75% шанс на обычную трубу
                 {
                     int minTop = 80;
                     int maxTop = WorldHeight - GroundHeight - PipeGap - 80;
                     int randomY = _rnd.Next(minTop, maxTop);
-                    _obstacles.Add(new Obstacle { Pos = new Point(WorldHeight, randomY), Type = ObstacleType.Pipe });
+
+                    _obstacles.Add(new Obstacle
+                    {
+                        Pos = new Point(WorldHeight, randomY),
+                        Type = ObstacleType.Pipe
+                    });
                 }
             }
             catch (Exception ex)
@@ -110,9 +132,11 @@ namespace FlappyBird.Core
         public int Update(int birdX)
         {
             int gained = 0;
+
             try
             {
                 _spawnTimer++;
+
                 if (_spawnTimer >= SpawnInterval)
                 {
                     _spawnTimer = 0;
@@ -127,21 +151,36 @@ namespace FlappyBird.Core
                     if (!obs.IsScored && obs.Pos.X + PipeWidth < birdX)
                     {
                         obs.IsScored = true;
-                        if (obs.Type == ObstacleType.Pipe) gained += 1;
-                        if (obs.Type == ObstacleType.Coin) gained += 5;
+
+                        if (obs.Type == ObstacleType.Pipe)
+                        {
+                            gained += 1;
+                        }
+
+                        if (obs.Type == ObstacleType.Coin)
+                        {
+                            gained += 5;
+                        }
                     }
 
-                    if (obs.Pos.X + PipeWidth < -20) _obstacles.RemoveAt(i);
+                    if (obs.Pos.X + PipeWidth < -20)
+                    {
+                        _obstacles.RemoveAt(i);
+                    }
                 }
             }
             catch (Exception ex)
             {
                 Console.WriteLine("PipeManager update error: " + ex.Message);
             }
+
             return gained;
         }
 
-        /// <summary>Удаляет препятствие из списка (например, при столкновении).</summary>
+        /// <summary>
+        /// Удаляет препятствие из списка (например, при столкновении).
+        /// </summary>
+        /// <param name="obs">Объект препятствия.</param>
         public void RemoveObstacle(Obstacle obs)
         {
             try
@@ -154,7 +193,9 @@ namespace FlappyBird.Core
             }
         }
 
-        /// <summary>Очищает все препятствия и сбрасывает таймер.</summary>
+        /// <summary>
+        /// Очищает все препятствия и сбрасывает таймер.
+        /// </summary>
         public void Reset()
         {
             try
@@ -169,4 +210,3 @@ namespace FlappyBird.Core
         }
     }
 }
-

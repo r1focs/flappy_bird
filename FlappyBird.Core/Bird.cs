@@ -1,8 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace FlappyBird.Core
 {
@@ -11,20 +7,28 @@ namespace FlappyBird.Core
     /// </summary>
     public class Bird
     {
+        /// <summary>Текущая координата Y.</summary>
         public float Y;
 
+        /// <summary>Текущая скорость (вертикальная).</summary>
         public float Velocity;
 
-        public float Gravity = 1f; 
+        /// <summary>Сила гравитации.</summary>
+        public float Gravity = 1f;
 
+        /// <summary>Сила прыжка (отрицательная, т.к. ось Y направлена вниз).</summary>
         public float JumpForce = -12f;
 
+        /// <summary>Фиксированная координата X.</summary>
         public int X = 100;
 
+        /// <summary>Ширина птицы.</summary>
         public int Width = 40;
 
+        /// <summary>Высота птицы.</summary>
         public int Height = 30;
 
+        /// <summary>Начальная координата Y.</summary>
         public float StartY;
 
         /// <summary>
@@ -45,7 +49,7 @@ namespace FlappyBird.Core
         }
 
         /// <summary>
-        /// Обновляет положение птицы под действием гравитации. 
+        /// Обновляет положение птицы под действием гравитации.
         /// </summary>
         public void Update()
         {
@@ -56,14 +60,14 @@ namespace FlappyBird.Core
             }
             catch (Exception ex)
             {
-                Console.WriteLine("Bird update error: " + ex.Message); 
+                Console.WriteLine("Bird update error: " + ex.Message);
             }
         }
 
         /// <summary>
         /// Совершает прыжок (импульс вверх).
         /// </summary>
-        public void Jump() 
+        public void Jump()
         {
             try
             {

@@ -10,16 +10,22 @@
         private System.Windows.Forms.Button btnPlay;
         private System.Windows.Forms.Button btnSettings;
         private System.Windows.Forms.Button btnExit;
+        private System.Windows.Forms.PictureBox pictureBox1;
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+
             base.Dispose(disposing);
         }
 
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(MainForm));
+
             this.lblChoose = new System.Windows.Forms.Label();
             this.btnEasy = new System.Windows.Forms.Button();
             this.btnNormal = new System.Windows.Forms.Button();
@@ -28,8 +34,10 @@
             this.btnSettings = new System.Windows.Forms.Button();
             this.btnExit = new System.Windows.Forms.Button();
             this.pictureBox1 = new System.Windows.Forms.PictureBox();
+
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).BeginInit();
             this.SuspendLayout();
+
             // 
             // lblChoose
             // 
@@ -42,6 +50,7 @@
             this.lblChoose.TabIndex = 1;
             this.lblChoose.Text = "Select Difficulty:";
             this.lblChoose.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+
             // 
             // btnEasy
             // 
@@ -53,6 +62,7 @@
             this.btnEasy.TabIndex = 2;
             this.btnEasy.Text = "EASY";
             this.btnEasy.UseVisualStyleBackColor = false;
+
             // 
             // btnNormal
             // 
@@ -64,6 +74,7 @@
             this.btnNormal.TabIndex = 3;
             this.btnNormal.Text = "NORMAL";
             this.btnNormal.UseVisualStyleBackColor = false;
+
             // 
             // btnHard
             // 
@@ -75,6 +86,7 @@
             this.btnHard.TabIndex = 4;
             this.btnHard.Text = "HARD";
             this.btnHard.UseVisualStyleBackColor = false;
+
             // 
             // btnPlay
             // 
@@ -86,6 +98,7 @@
             this.btnPlay.TabIndex = 5;
             this.btnPlay.Text = "PLAY";
             this.btnPlay.UseVisualStyleBackColor = false;
+
             // 
             // btnSettings
             // 
@@ -95,6 +108,7 @@
             this.btnSettings.Size = new System.Drawing.Size(300, 60);
             this.btnSettings.TabIndex = 6;
             this.btnSettings.Text = "SETTINGS";
+
             // 
             // btnExit
             // 
@@ -106,6 +120,7 @@
             this.btnExit.TabIndex = 7;
             this.btnExit.Text = "EXIT";
             this.btnExit.UseVisualStyleBackColor = false;
+
             // 
             // pictureBox1
             // 
@@ -117,6 +132,7 @@
             this.pictureBox1.SizeMode = System.Windows.Forms.PictureBoxSizeMode.Zoom;
             this.pictureBox1.TabIndex = 9;
             this.pictureBox1.TabStop = false;
+
             // 
             // MainForm
             // 
@@ -137,11 +153,9 @@
             this.Name = "MainForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Flappy Bird - Menu";
+
             ((System.ComponentModel.ISupportInitialize)(this.pictureBox1)).EndInit();
             this.ResumeLayout(false);
-
         }
-
-        private System.Windows.Forms.PictureBox pictureBox1;
     }
 }

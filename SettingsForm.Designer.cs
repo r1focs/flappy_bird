@@ -13,13 +13,18 @@
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing && (components != null)) components.Dispose();
+            if (disposing && (components != null))
+            {
+                components.Dispose();
+            }
+
             base.Dispose(disposing);
         }
 
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SettingsForm));
+
             this.lblTitle = new System.Windows.Forms.Label();
             this.lblVol = new System.Windows.Forms.Label();
             this.lblVolumeValue = new System.Windows.Forms.Label();
@@ -27,8 +32,10 @@
             this.lblInfo = new System.Windows.Forms.Label();
             this.btnResetBest = new System.Windows.Forms.Button();
             this.btnBack = new System.Windows.Forms.Button();
+
             ((System.ComponentModel.ISupportInitialize)(this.trkVolume)).BeginInit();
             this.SuspendLayout();
+
             // 
             // lblTitle
             // 
@@ -41,6 +48,7 @@
             this.lblTitle.TabIndex = 0;
             this.lblTitle.Text = "SETTINGS";
             this.lblTitle.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+
             // 
             // lblVol
             // 
@@ -52,6 +60,7 @@
             this.lblVol.Size = new System.Drawing.Size(200, 40);
             this.lblVol.TabIndex = 1;
             this.lblVol.Text = "Volume:";
+
             // 
             // lblVolumeValue
             // 
@@ -64,6 +73,7 @@
             this.lblVolumeValue.TabIndex = 2;
             this.lblVolumeValue.Text = "80%";
             this.lblVolumeValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+
             // 
             // trkVolume
             // 
@@ -73,6 +83,7 @@
             this.trkVolume.Name = "trkVolume";
             this.trkVolume.Size = new System.Drawing.Size(500, 45);
             this.trkVolume.TabIndex = 3;
+
             // 
             // lblInfo
             // 
@@ -85,6 +96,7 @@
             this.lblInfo.TabIndex = 4;
             this.lblInfo.Text = "Current Best: 0";
             this.lblInfo.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+
             // 
             // btnResetBest
             // 
@@ -96,6 +108,7 @@
             this.btnResetBest.TabIndex = 5;
             this.btnResetBest.Text = "RESET BEST";
             this.btnResetBest.UseVisualStyleBackColor = false;
+
             // 
             // btnBack
             // 
@@ -105,6 +118,7 @@
             this.btnBack.Size = new System.Drawing.Size(300, 60);
             this.btnBack.TabIndex = 6;
             this.btnBack.Text = "BACK";
+
             // 
             // SettingsForm
             // 
@@ -124,10 +138,10 @@
             this.Name = "SettingsForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "Flappy Bird - Settings";
+
             ((System.ComponentModel.ISupportInitialize)(this.trkVolume)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
-
         }
     }
 }
