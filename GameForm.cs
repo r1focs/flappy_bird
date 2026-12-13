@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Diagnostics;
 using System.Drawing;
 using System.IO;
 using System.Threading.Tasks;
@@ -20,28 +21,55 @@ namespace FlappyBird.App
         private const int BirdH = 45;
         private const int BirdX = 200;
 
+        /// <summary>Объект птицы (физика и состояние).</summary>
         private Bird _bird;
+
+        /// <summary>Менеджер препятствий.</summary>
         private PipeManager _pipes;
 
+        /// <summary>Менеджер ресурсов (картинки, иконки).</summary>
         private AssetManager _assets;
+
+        /// <summary>Менеджер звука.</summary>
         private SoundManager _sound;
+
+        /// <summary>Рендерер для отрисовки кадра.</summary>
         private GameRenderer _renderer;
 
+        /// <summary>Текущий счёт игрока.</summary>
         private int _score = 0;
+
+        /// <summary>Лучший счёт игрока.</summary>
         private int _best = 0;
+
+        /// <summary>Счётчик кадров.</summary>
         private int _frame = 0;
 
+        /// <summary>Флаг: игра началась (первый прыжок выполнен).</summary>
         private bool _started = false;
+
+        /// <summary>Флаг: игра окончена.</summary>
         private bool _gameOver = false;
+
+        /// <summary>Y-координата панели Game Over (анимация выезда).</summary>
         private float _panelY = -500f;
 
+        /// <summary>Флаг: активен ли щит у птицы.</summary>
         private bool _hasShield = false;
+
+        /// <summary>Счётчик для смены дня и ночи.</summary>
         private int _dayNightTimer = 0;
+
+        /// <summary>Цвет фона (если нет изображения).</summary>
         private Color _bgColor = Color.LightSkyBlue;
+
+        /// <summary>Флаг: играет ли сейчас звук очка (защита от наложения).</summary>
         private bool _pointPlaying = false;
 
+        /// <summary>Таймер игрового цикла.</summary>
         private Timer _timer = new Timer { Interval = 16 };
 
+        /// <summary>Полный путь к файлу лучшего счёта.</summary>
         private static string BestPath => Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "best.txt");
 
         /// <summary>
@@ -57,7 +85,6 @@ namespace FlappyBird.App
                 MaximizeBox = false;
                 KeyPreview = true;
 
-                // Инициализация модулей
                 _assets = new AssetManager();
                 _sound = new SoundManager(_assets);
                 _renderer = new GameRenderer(_assets, W, H, GroundH, PipeW, BirdW, BirdH, BirdX);
@@ -70,7 +97,6 @@ namespace FlappyBird.App
                 _bird = new Bird(H / 2f);
                 _pipes = new PipeManager(H, GroundH);
 
-                // Настройка сложности
                 if (GameSettings.Difficulty == 1)
                 {
                     _pipes.PipeSpeed = 5;
@@ -101,7 +127,13 @@ namespace FlappyBird.App
                     int.TryParse(File.ReadAllText(BestPath), out _best);
                 }
 
-                this.FormClosed += (s, e) => _sound.Dispose();
+                GameSettings.VolumeChanged += _sound.UpdateVolume;
+
+                this.FormClosed += (s, e) =>
+                {
+                    GameSettings.VolumeChanged -= _sound.UpdateVolume;
+                    _sound.Dispose();
+                };
 
                 _timer.Tick += UpdateGame;
                 KeyDown += OnKeyDown;
@@ -113,6 +145,7 @@ namespace FlappyBird.App
             catch (Exception ex)
             {
                 MessageBox.Show("Init error: " + ex.Message);
+                Debug.WriteLine("Ошибка инициализации GameForm: " + ex.Message);
             }
         }
 
@@ -270,12 +303,14 @@ namespace FlappyBird.App
             {
                 _timer.Stop();
                 MessageBox.Show("Loop error: " + ex.Message);
+                Debug.WriteLine("Ошибка в игровом цикле: " + ex.Message);
             }
         }
 
         /// <summary>
         /// Проверяет столкновения птицы с препятствиями и лутом.
         /// </summary>
+        /// <param name="birdRect">Прямоугольник птицы.</param>
         private void CheckCollisions(Rectangle birdRect)
         {
             for (int i = _pipes.Obstacles.Count - 1; i >= 0; i--)
@@ -297,7 +332,7 @@ namespace FlappyBird.App
                     {
                         _hasShield = true;
                         _pipes.RemoveObstacle(obs);
-                        _sound.PlayCoin();
+                        _sound.PlayCoin(); 
                     }
                 }
                 else
@@ -311,7 +346,7 @@ namespace FlappyBird.App
                         {
                             _hasShield = false;
                             _pipes.RemoveObstacle(obs);
-                            _sound.PlayCoin();
+                            _sound.PlayCoin(); 
                         }
                         else
                         {
@@ -336,24 +371,37 @@ namespace FlappyBird.App
             _gameOver = true;
 
             _sound.StopMusic();
+
             _sound.PlayHit();
 
             if (_score > _best)
             {
                 _best = _score;
-                File.WriteAllText(BestPath, _best.ToString());
+                try
+                {
+                    File.WriteAllText(BestPath, _best.ToString());
+                }
+                catch (Exception ex)
+                {
+                    Debug.WriteLine("Ошибка сохранения лучшего счёта: " + ex.Message);
+                }
             }
 
             Task.Run(async () =>
             {
                 await Task.Delay(300);
-                _sound.PlayDie();
+
+                this.Invoke(new Action(() =>
+                {
+                    _sound.PlayDie();
+                }));
             });
         }
 
         /// <summary>
         /// Отрисовка кадра через рендерер.
         /// </summary>
+        /// <param name="e">Аргументы события Paint.</param>
         protected override void OnPaint(PaintEventArgs e)
         {
             try
@@ -377,6 +425,7 @@ namespace FlappyBird.App
             catch (Exception ex)
             {
                 MessageBox.Show("Paint error: " + ex.Message);
+                Debug.WriteLine("Ошибка отрисовки: " + ex.Message);
             }
         }
     }

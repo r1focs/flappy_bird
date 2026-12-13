@@ -1,27 +1,38 @@
 ﻿using System;
+using System.Diagnostics;
 using System.IO;
 using System.Media;
+using WpfMediaPlayer = System.Windows.Media.MediaPlayer;
 
 namespace FlappyBird.Core
 {
     /// <summary>
-    /// Менеджер звука. Отвечает за воспроизведение музыки и эффектов.
+    /// Менеджер звука. Отвечает за воспроизведение фоновой музыки и звуковых эффектов.
+    /// Для музыки используется WPF MediaPlayer, для эффектов — WinForms SoundPlayer.
     /// </summary>
     public class SoundManager : IDisposable
     {
         private readonly AssetManager _assets;
 
-        private SoundPlayer _music;
+        /// <summary>Плеер для фоновой музыки.</summary>
+        private WpfMediaPlayer _music;
+
+        /// <summary>Звук взмаха крыла (прыжок).</summary>
         private SoundPlayer _sndWing;
+
+        /// <summary>Звук столкновения.</summary>
         private SoundPlayer _sndHit;
+
+        /// <summary>Звук начисления очка (используется также для монеток и щитов).</summary>
         private SoundPlayer _sndPoint;
+
+        /// <summary>Звук смерти.</summary>
         private SoundPlayer _sndDie;
-        private SoundPlayer _sndCoin;
 
         /// <summary>
-        /// Инициализирует менеджер звуков и загружает файлы.
+        /// Инициализирует менеджер звуков и загружает все аудиофайлы.
         /// </summary>
-        /// <param name="assets">Менеджер ресурсов для получения путей.</param>
+        /// <param name="assets">Менеджер ресурсов для получения полных путей к файлам.</param>
         public SoundManager(AssetManager assets)
         {
             _assets = assets;
@@ -29,22 +40,45 @@ namespace FlappyBird.Core
         }
 
         /// <summary>
-        /// Загружает звуковые файлы.
+        /// Загружает фоновую музыку и звуковые эффекты.
         /// </summary>
         private void LoadSounds()
         {
-            _music = LoadSnd("music.wav");
-            _sndWing = LoadSnd("wing.wav");
-            _sndHit = LoadSnd("hit.wav");
-            _sndPoint = LoadSnd("point.wav");
-            _sndDie = LoadSnd("die.wav");
-            _sndCoin = LoadSnd("coin.wav");
+            try
+            {
+                string musicPath = _assets.GetSoundPath("music.wav");
+
+                if (File.Exists(musicPath))
+                {
+                    _music = new WpfMediaPlayer();
+                    _music.Open(new Uri(musicPath));
+                    _music.Volume = GameSettings.Volume / 100.0;
+
+                    _music.MediaEnded += (s, e) =>
+                    {
+                        _music.Position = TimeSpan.Zero;
+                        _music.Play();
+                    };
+                }
+            }
+            catch (Exception ex)
+            {
+                Debug.WriteLine("Ошибка загрузки музыки: " + ex.Message);
+            }
+
+            // Загрузка эффектов через SoundPlayer
+            _sndWing = LoadSfx("wing.wav");
+            _sndHit = LoadSfx("hit.wav");
+            _sndPoint = LoadSfx("point.wav");
+            _sndDie = LoadSfx("die.wav");
         }
 
         /// <summary>
-        /// Вспомогательный метод для загрузки одного звука.
+        /// Загружает звуковой эффект из файла и кэширует его в память.
         /// </summary>
-        private SoundPlayer LoadSnd(string fileName)
+        /// <param name="fileName">Имя звукового файла.</param>
+        /// <returns>Экземпляр SoundPlayer или null, если файл не найден или поврежден.</returns>
+        private SoundPlayer LoadSfx(string fileName)
         {
             try
             {
@@ -52,108 +86,149 @@ namespace FlappyBird.Core
 
                 if (!File.Exists(path))
                 {
+                    Debug.WriteLine("Файл не найден: " + fileName);
                     return null;
                 }
 
-                var s = new SoundPlayer(path);
-                s.LoadAsync();
+                var player = new SoundPlayer(path);
+                player.Load(); 
 
-                return s;
+                return player;
             }
-            catch
+            catch (Exception ex)
             {
+                Debug.WriteLine($"Ошибка загрузки эффекта {fileName}: " + ex.Message);
                 return null;
             }
         }
 
-        /// <summary>Проигрывает фоновую музыку.</summary>
+        /// <summary>
+        /// Применяет текущее значение громкости из настроек к фоновой музыке.
+        /// </summary>
+        public void UpdateVolume()
+        {
+            if (_music != null)
+            {
+                _music.Volume = GameSettings.Volume / 100.0;
+            }
+        }
+
+        /// <summary>
+        /// Запускает фоновую музыку с начала.
+        /// </summary>
         public void PlayMusic()
         {
             try
             {
-                _music?.PlayLooping();
+                if (_music != null)
+                {
+                    _music.Position = TimeSpan.Zero;
+                    _music.Play();
+                }
             }
-            catch
+            catch (Exception ex)
             {
-                // Игнорируем
+                Debug.WriteLine("Ошибка воспроизведения музыки: " + ex.Message);
             }
         }
 
-        /// <summary>Останавливает фоновую музыку.</summary>
+        /// <summary>
+        /// Останавливает фоновую музыку.
+        /// </summary>
         public void StopMusic()
         {
             try
             {
                 _music?.Stop();
             }
-            catch
+            catch (Exception ex)
             {
-                // Игнорируем
+                Debug.WriteLine("Ошибка остановки музыки: " + ex.Message);
             }
         }
 
-        /// <summary>Проигрывает звук взмаха крыла.</summary>
+        /// <summary>
+        /// Проигрывает звук взмаха крыла.
+        /// </summary>
         public void PlayWing()
         {
             PlaySfx(_sndWing);
         }
 
-        /// <summary>Проигрывает звук столкновения.</summary>
+        /// <summary>
+        /// Проигрывает звук столкновения.
+        /// </summary>
         public void PlayHit()
         {
             PlaySfx(_sndHit);
         }
 
-        /// <summary>Проигрывает звук очка.</summary>
-        public void PlayPoint()
-        {
-            PlaySfx(_sndPoint);
-        }
-
-        /// <summary>Проигрывает звук смерти.</summary>
+        /// <summary>
+        /// Проигрывает звук смерти.
+        /// </summary>
         public void PlayDie()
         {
             PlaySfx(_sndDie);
         }
 
-        /// <summary>Проигрывает звук монетки (или щита).</summary>
-        public void PlayCoin()
+        /// <summary>
+        /// Проигрывает звук начисления очка (пролёт трубы).
+        /// </summary>
+        public void PlayPoint()
         {
-            PlaySfx(_sndCoin);
+            PlaySfx(_sndPoint);
         }
 
         /// <summary>
-        /// Внутренний метод воспроизведения эффекта.
+        /// Проигрывает звук подбора монетки или щита.
+        /// Использует тот же файл, что и начисление очка (point.wav).
         /// </summary>
+        public void PlayCoin()
+        {
+            PlaySfx(_sndPoint);
+        }
+
+        /// <summary>
+        /// Внутренний метод для воспроизведения короткого звукового эффекта.
+        /// </summary>
+        /// <param name="player">Экземпляр SoundPlayer.</param>
         private void PlaySfx(SoundPlayer player)
         {
+            if (player == null)
+            {
+                return;
+            }
+
             try
             {
-                if (player == null)
-                {
-                    return;
-                }
-
                 player.Stop();
                 player.Play();
             }
-            catch
+            catch (Exception ex)
             {
-                // Игнорируем
+                Debug.WriteLine("Ошибка воспроизведения эффекта: " + ex.Message);
             }
         }
 
         /// <summary>
-        /// Освобождает ресурсы звуковых плееров.
+        /// Освобождает все занятые аудиоресурсы.
         /// </summary>
         public void Dispose()
         {
-            try { _music?.Dispose(); } catch { }
-            try { _sndWing?.Dispose(); } catch { }
-            try { _sndHit?.Dispose(); } catch { }
-            try { _sndPoint?.Dispose(); } catch { }
-            try { _sndDie?.Dispose(); } catch { }
-            try { _sndCoin?.Dispose(); } catch { }
+            try { _music?.Close(); }
+            catch (Exception ex) { Debug.WriteLine("Ошибка закрытия музыки: " + ex.Message); }
+
+            try { _sndWing?.Dispose(); }
+            catch (Exception ex) { Debug.WriteLine("Ошибка Dispose _sndWing: " + ex.Message); }
+
+            try { _sndHit?.Dispose(); }
+            catch (Exception ex) { Debug.WriteLine("Ошибка Dispose _sndHit: " + ex.Message); }
+
+            try { _sndPoint?.Dispose(); }
+            catch (Exception ex) { Debug.WriteLine("Ошибка Dispose _sndPoint: " + ex.Message); }
+
+            try { _sndDie?.Dispose(); }
+            catch (Exception ex) { Debug.WriteLine("Ошибка Dispose _sndDie: " + ex.Message); }
         }
     }
 }
