@@ -2,16 +2,15 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
-using System.Media;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using System.Windows.Media;
 using FlappyBird.Core;
 
 namespace FlappyBird.App
 {
     public partial class GameForm : Form
     {
-        // УВЕЛИЧЕННЫЕ КОНСТАНТЫ
         private const int W = 1000, H = 900, GroundH = 120, PipeW = 100, BirdW = 60, BirdH = 45, BirdX = 200;
 
         private Bird _bird;
@@ -22,18 +21,30 @@ namespace FlappyBird.App
 
         private bool _hasShield = false;
         private int _dayNightTimer = 0;
-        private Color _bgColor = Color.LightSkyBlue;
+        private System.Drawing.Color _bgColor = System.Drawing.Color.LightSkyBlue;
         private bool _pointPlaying = false;
 
-        // Сдвинули кнопки под новый размер
         private Rectangle _btnRestart = new Rectangle(350, 580, 300, 70);
         private Rectangle _btnMenu = new Rectangle(350, 680, 300, 70);
 
         private Timer _timer = new Timer { Interval = 16 };
 
+        // --- Изображения ---
         private Image imgBird, imgPipeTop, imgPipeBot, imgBg, imgGround, imgCoin, imgShield;
         private Icon iconApp;
-        private SoundPlayer sndWing, sndHit, sndPoint, sndDie, sndCoin, sndShield, sndMusic;
+
+        // --- Звук (WPF MediaPlayer) ---
+        private MediaPlayer _music = new MediaPlayer();
+        private MediaPlayer _sndWing = new MediaPlayer();
+        private MediaPlayer _sndHit = new MediaPlayer();
+        private MediaPlayer _sndPoint = new MediaPlayer();
+        private MediaPlayer _sndDie = new MediaPlayer();
+        private MediaPlayer _sndCoin = new MediaPlayer();
+
+        private string _audioDir;
+
+        private static string BestPath =>
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "best.txt");
 
         public GameForm()
         {
@@ -54,37 +65,59 @@ namespace FlappyBird.App
 
                 LoadAssets();
                 if (iconApp != null) this.Icon = iconApp;
-                if (File.Exists("best.txt")) int.TryParse(File.ReadAllText("best.txt"), out _best);
+
+                if (File.Exists(BestPath)) int.TryParse(File.ReadAllText(BestPath), out _best);
+
+                // Подписка на изменение громкости
+                GameSettings.VolumeChanged += ApplyVolume;
+                this.FormClosed += (s, e) =>
+                {
+                    GameSettings.VolumeChanged -= ApplyVolume;
+                    DisposeAudio();
+                };
+
+                ApplyVolume();
 
                 _timer.Tick += UpdateGame;
                 KeyDown += OnKeyDown;
                 MouseDown += OnMouseDown;
 
-                try { sndMusic?.PlayLooping(); } catch { }
+                PlayMusic();
 
                 _timer.Start();
             }
             catch (Exception ex) { MessageBox.Show("Init error: " + ex.Message); }
         }
 
+        // ---------- Ассеты ----------
+
         private void LoadAssets()
         {
             try
             {
                 string dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "Image");
-                if (imgBg == null) imgBg = LoadImg(dir, "back.png");
-                if (imgGround == null) imgGround = LoadImg(dir, "ground.png");
-                if (imgBird == null) imgBird = LoadImg(dir, "bird.png");
-                if (imgPipeTop == null) imgPipeTop = LoadImg(dir, "pipe_top.png");
-                if (imgPipeBot == null) imgPipeBot = LoadImg(dir, "pipe_bottom.png");
-                if (imgCoin == null) imgCoin = LoadImg(dir, "coin.jpg");
+                _audioDir = dir;
+
+                imgBg = LoadImg(dir, "back.png");
+                imgGround = LoadImg(dir, "ground.png");
+                imgBird = LoadImg(dir, "bird.png");
+                imgPipeTop = LoadImg(dir, "pipe_top.png");
+                imgPipeBot = LoadImg(dir, "pipe_bottom.png");
+                imgCoin = LoadImg(dir, "coin.jpg");
                 iconApp = LoadIco(dir, "icon.ico");
-                sndWing = LoadSnd(dir, "wing.wav");
-                sndHit = LoadSnd(dir, "hit.wav");
-                sndPoint = LoadSnd(dir, "point.wav");
-                sndDie = LoadSnd(dir, "die.wav");
-                sndCoin = LoadSnd(dir, "coin.wav");
-                sndMusic = LoadSnd(dir, "music.wav");
+
+                OpenSound(_sndWing, "wing.wav");
+                OpenSound(_sndHit, "hit.wav");
+                OpenSound(_sndPoint, "point.wav");
+                OpenSound(_sndDie, "die.wav");
+                OpenSound(_sndCoin, "coin.wav");
+
+                OpenSound(_music, "music.wav");
+                _music.MediaEnded += (s, e) =>
+                {
+                    _music.Position = TimeSpan.Zero;
+                    _music.Play();
+                };
             }
             catch (Exception ex) { MessageBox.Show("Load error: " + ex.Message); }
         }
@@ -94,22 +127,80 @@ namespace FlappyBird.App
             try { string p = Path.Combine(d, f); return File.Exists(p) ? Image.FromFile(p) : null; }
             catch { return null; }
         }
+
         private Icon LoadIco(string d, string f)
         {
             try
             {
                 string p = Path.Combine(d, f);
-                if (File.Exists(p))
-                    return new Icon(p);
+                if (File.Exists(p)) return new Icon(p);
             }
             catch { }
             return null;
         }
-        private SoundPlayer LoadSnd(string d, string f)
+
+        private void OpenSound(MediaPlayer player, string fileName)
         {
-            try { string p = Path.Combine(d, f); if (!File.Exists(p)) return null; var s = new SoundPlayer(p); s.LoadAsync(); return s; }
-            catch { return null; }
+            try
+            {
+                string p = Path.Combine(_audioDir, fileName);
+                if (File.Exists(p))
+                    player.Open(new Uri(p));
+            }
+            catch { }
         }
+
+        // ---------- Громкость ----------
+
+        private void ApplyVolume()
+        {
+            double v = GameSettings.Volume / 100.0;
+            _music.Volume = v;
+            _sndWing.Volume = v;
+            _sndHit.Volume = v;
+            _sndPoint.Volume = v;
+            _sndDie.Volume = v;
+            _sndCoin.Volume = v;
+        }
+
+        // ---------- Воспроизведение ----------
+
+        private void PlayMusic()
+        {
+            try
+            {
+                _music.Position = TimeSpan.Zero;
+                _music.Play();
+            }
+            catch { }
+        }
+
+        private void StopMusic()
+        {
+            try { _music.Stop(); } catch { }
+        }
+
+        private void PlaySfx(MediaPlayer player)
+        {
+            try
+            {
+                player.Position = TimeSpan.Zero;
+                player.Play();
+            }
+            catch { }
+        }
+
+        private void DisposeAudio()
+        {
+            try { _music.Close(); } catch { }
+            try { _sndWing.Close(); } catch { }
+            try { _sndHit.Close(); } catch { }
+            try { _sndPoint.Close(); } catch { }
+            try { _sndDie.Close(); } catch { }
+            try { _sndCoin.Close(); } catch { }
+        }
+
+        // ---------- Ввод ----------
 
         private void OnKeyDown(object sender, KeyEventArgs e)
         {
@@ -137,7 +228,7 @@ namespace FlappyBird.App
                 if (_gameOver) { Restart(); return; }
                 _started = true;
                 _bird.Jump();
-                sndWing?.Play();
+                PlaySfx(_sndWing);
             }
             catch (Exception ex) { MessageBox.Show("Jump error: " + ex.Message); }
         }
@@ -152,20 +243,21 @@ namespace FlappyBird.App
                 _frame = 0; _panelY = -500f;
                 _hasShield = false; _dayNightTimer = 0;
 
-                try { sndMusic?.PlayLooping(); } catch { }
-
+                PlayMusic();
                 _timer.Start();
             }
             catch (Exception ex) { MessageBox.Show("Restart error: " + ex.Message); }
         }
+
+        // ---------- Игровой цикл ----------
 
         private void UpdateGame(object sender, EventArgs e)
         {
             try
             {
                 _dayNightTimer++;
-                if (_dayNightTimer < 800) _bgColor = Color.LightSkyBlue;
-                else if (_dayNightTimer < 1600) _bgColor = Color.DarkSlateBlue;
+                if (_dayNightTimer < 800) _bgColor = System.Drawing.Color.LightSkyBlue;
+                else if (_dayNightTimer < 1600) _bgColor = System.Drawing.Color.DarkSlateBlue;
                 else _dayNightTimer = 0;
 
                 if (_started && !_gameOver)
@@ -179,12 +271,12 @@ namespace FlappyBird.App
                     {
                         if (gained >= 5)
                         {
-                            sndPoint?.Play();
+                            PlaySfx(_sndPoint);
                         }
                         else if (!_pointPlaying)
                         {
                             _pointPlaying = true;
-                            sndPoint?.Play();
+                            PlaySfx(_sndPoint);
                             Task.Run(async () => { await Task.Delay(300); _pointPlaying = false; });
                         }
                     }
@@ -208,7 +300,7 @@ namespace FlappyBird.App
                                 {
                                     _score += 10;
                                     _pipes.RemoveObstacle(obs);
-                                    sndPoint?.Play();
+                                    PlaySfx(_sndCoin);
                                 }
                             }
                             else if (obs.Type == ObstacleType.Shield)
@@ -218,7 +310,7 @@ namespace FlappyBird.App
                                 {
                                     _hasShield = true;
                                     _pipes.RemoveObstacle(obs);
-                                    sndPoint?.Play();
+                                    PlaySfx(_sndCoin); // щит озвучивается тем же звуком
                                 }
                             }
                             else
@@ -232,7 +324,7 @@ namespace FlappyBird.App
                                     {
                                         _hasShield = false;
                                         _pipes.RemoveObstacle(obs);
-                                        sndPoint?.Play();
+                                        PlaySfx(_sndCoin); // щит озвучивается тем же звуком
                                     }
                                     else
                                     {
@@ -269,14 +361,20 @@ namespace FlappyBird.App
                 if (_gameOver) return;
                 _gameOver = true;
 
-                sndMusic?.Stop();
-                sndHit?.Play();
+                StopMusic();
+                PlaySfx(_sndHit);
 
-                if (_score > _best) { _best = _score; File.WriteAllText("best.txt", _best.ToString()); }
-                Task.Run(async () => { await Task.Delay(300); sndDie?.Play(); });
+                if (_score > _best)
+                {
+                    _best = _score;
+                    File.WriteAllText(BestPath, _best.ToString());
+                }
+                Task.Run(async () => { await Task.Delay(300); PlaySfx(_sndDie); });
             }
             catch (Exception ex) { MessageBox.Show("Die error: " + ex.Message); }
         }
+
+        // ---------- Отрисовка ----------
 
         protected override void OnPaint(PaintEventArgs e)
         {
@@ -301,43 +399,31 @@ namespace FlappyBird.App
                         if (imgPipeTop != null)
                             g.DrawImage(imgPipeTop, obs.Pos.X, 0, PipeW, obs.Pos.Y);
                         else
-                            using (var b = new SolidBrush(Color.Green))
+                            using (var b = new SolidBrush(System.Drawing.Color.Green))
                                 g.FillRectangle(b, obs.Pos.X, 0, PipeW, obs.Pos.Y);
 
                         int bottomH = H - GroundH - (obs.Pos.Y + _pipes.PipeGap);
                         if (imgPipeBot != null)
                             g.DrawImage(imgPipeBot, obs.Pos.X, obs.Pos.Y + _pipes.PipeGap, PipeW, bottomH);
                         else
-                            using (var b = new SolidBrush(Color.Green))
+                            using (var b = new SolidBrush(System.Drawing.Color.Green))
                                 g.FillRectangle(b, obs.Pos.X, obs.Pos.Y + _pipes.PipeGap, PipeW, bottomH);
                     }
                     else if (obs.Type == ObstacleType.Coin)
                     {
                         int coinSize = 100;
                         int offset = (PipeW - coinSize) / 2;
-                        //if (imgCoin != null)
-                        //    g.DrawImage(imgCoin, obs.Pos.X + offset, obs.Pos.Y + offset, coinSize, coinSize);
-                        //else if
-                        //{
-                        using (var b = new SolidBrush(Color.Gold))
+                        using (var b = new SolidBrush(System.Drawing.Color.Gold))
                             g.FillEllipse(b, obs.Pos.X + offset, obs.Pos.Y + offset, coinSize, coinSize);
-                        using (var p = new Pen(Color.Orange, 3))
+                        using (var p = new Pen(System.Drawing.Color.Orange, 3))
                             g.DrawEllipse(p, obs.Pos.X + offset, obs.Pos.Y + offset, coinSize, coinSize);
-                        //}
                     }
                     else if (obs.Type == ObstacleType.Shield)
                     {
-                        //if (imgShield != null)
-                        //{
-                        //    g.DrawImage(imgShield, obs.Pos.X, obs.Pos.Y, PipeW, PipeW);
-                        //}
-                        //else 
-                        //{
-                        using (var b = new SolidBrush(Color.Cyan))
+                        using (var b = new SolidBrush(System.Drawing.Color.Cyan))
                             g.FillEllipse(b, obs.Pos.X, obs.Pos.Y, PipeW, PipeW);
-                        using (var p = new Pen(Color.Blue, 3))
+                        using (var p = new Pen(System.Drawing.Color.Blue, 3))
                             g.DrawEllipse(p, obs.Pos.X, obs.Pos.Y, PipeW, PipeW);
-                        //}
                     }
                 }
 
@@ -349,13 +435,14 @@ namespace FlappyBird.App
 
                 if (_hasShield)
                 {
-                    using (var b = new SolidBrush(Color.FromArgb(100, 0, 150, 255)))
+                    using (var b = new SolidBrush(System.Drawing.Color.FromArgb(100, 0, 150, 255)))
                         g.FillEllipse(b, -BirdW, -BirdH, BirdW * 2, BirdH * 2);
-                    using (var p = new Pen(Color.Cyan, 2))
+                    using (var p = new Pen(System.Drawing.Color.Cyan, 2))
                         g.DrawEllipse(p, -BirdW, -BirdH, BirdW * 2, BirdH * 2);
                 }
 
-                g.DrawImage(imgBird, -BirdW / 2, -BirdH / 2, BirdW, BirdH);
+                if (imgBird != null)
+                    g.DrawImage(imgBird, -BirdW / 2, -BirdH / 2, BirdW, BirdH);
                 g.Restore(state);
 
                 using (var f = new Font("Segoe UI", 50, FontStyle.Bold))
@@ -366,7 +453,7 @@ namespace FlappyBird.App
                 }
 
                 if (!_started && !_gameOver)
-                    DrawCenter(g, "Space / Click to Jump", new Font("Segoe UI", 24, FontStyle.Bold), H / 2 + 150, Color.White);
+                    DrawCenter(g, "Space / Click to Jump", new Font("Segoe UI", 24, FontStyle.Bold), H / 2 + 150, System.Drawing.Color.White);
 
                 if (_gameOver && _panelY > -200) DrawPanel(g);
             }
@@ -378,27 +465,27 @@ namespace FlappyBird.App
             try
             {
                 int px = (W - 600) / 2, py = (int)_panelY, pw = 600, ph = 600;
-                using (var b = new SolidBrush(Color.FromArgb(222, 216, 149))) g.FillRectangle(b, px, py, pw, ph);
-                using (var p = new Pen(Color.FromArgb(84, 56, 71), 8)) g.DrawRectangle(p, px, py, pw, ph);
+                using (var b = new SolidBrush(System.Drawing.Color.FromArgb(222, 216, 149))) g.FillRectangle(b, px, py, pw, ph);
+                using (var p = new Pen(System.Drawing.Color.FromArgb(84, 56, 71), 8)) g.DrawRectangle(p, px, py, pw, ph);
 
-                DrawCenter(g, "GAME OVER", new Font("Segoe UI", 44, FontStyle.Bold), py + 40, Color.Orange);
-                DrawCenter(g, "SCORE", new Font("Segoe UI", 24, FontStyle.Bold), py + 140, Color.Orange);
-                DrawCenter(g, _score.ToString(), new Font("Segoe UI", 44, FontStyle.Bold), py + 180, Color.White);
-                DrawCenter(g, "BEST", new Font("Segoe UI", 24, FontStyle.Bold), py + 260, Color.Orange);
-                DrawCenter(g, _best.ToString(), new Font("Segoe UI", 44, FontStyle.Bold), py + 300, Color.White);
+                DrawCenter(g, "GAME OVER", new Font("Segoe UI", 44, FontStyle.Bold), py + 40, System.Drawing.Color.Orange);
+                DrawCenter(g, "SCORE", new Font("Segoe UI", 24, FontStyle.Bold), py + 140, System.Drawing.Color.Orange);
+                DrawCenter(g, _score.ToString(), new Font("Segoe UI", 44, FontStyle.Bold), py + 180, System.Drawing.Color.White);
+                DrawCenter(g, "BEST", new Font("Segoe UI", 24, FontStyle.Bold), py + 260, System.Drawing.Color.Orange);
+                DrawCenter(g, _best.ToString(), new Font("Segoe UI", 44, FontStyle.Bold), py + 300, System.Drawing.Color.White);
 
-                DrawButton(g, _btnRestart, "RESTART", Color.Orange);
-                DrawButton(g, _btnMenu, "MENU", Color.FromArgb(240, 128, 128));
+                DrawButton(g, _btnRestart, "RESTART", System.Drawing.Color.Orange);
+                DrawButton(g, _btnMenu, "MENU", System.Drawing.Color.FromArgb(240, 128, 128));
             }
             catch (Exception ex) { MessageBox.Show("Panel error: " + ex.Message); }
         }
 
-        private void DrawButton(Graphics g, Rectangle r, string text, Color bg)
+        private void DrawButton(Graphics g, Rectangle r, string text, System.Drawing.Color bg)
         {
             try
             {
-                using (var b = new SolidBrush(bg)) g.FillRectangle(b, r); 
-                using (var p = new Pen(Color.FromArgb(84, 56, 71), 6)) g.DrawRectangle(p, r); 
+                using (var b = new SolidBrush(bg)) g.FillRectangle(b, r);
+                using (var p = new Pen(System.Drawing.Color.FromArgb(84, 56, 71), 6)) g.DrawRectangle(p, r);
                 using (var f = new Font("Segoe UI", 24, FontStyle.Bold))
                 {
                     var sz = g.MeasureString(text, f);
@@ -408,7 +495,7 @@ namespace FlappyBird.App
             catch (Exception ex) { MessageBox.Show("Button error: " + ex.Message); }
         }
 
-        private void DrawCenter(Graphics g, string text, Font f, float y, Color c)
+        private void DrawCenter(Graphics g, string text, Font f, float y, System.Drawing.Color c)
         {
             try
             {

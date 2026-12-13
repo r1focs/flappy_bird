@@ -8,6 +8,9 @@ namespace FlappyBird.App
 {
     public partial class SettingsForm : Form
     {
+        private static string BestPath =>
+            Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "best.txt");
+
         public SettingsForm()
         {
             try
@@ -19,14 +22,14 @@ namespace FlappyBird.App
                 lblVolumeValue.Text = GameSettings.Volume + "%";
 
                 int best = 0;
-                if (File.Exists("best.txt")) int.TryParse(File.ReadAllText("best.txt"), out best);
+                if (File.Exists(BestPath)) int.TryParse(File.ReadAllText(BestPath), out best);
                 lblInfo.Text = "Current Best: " + best;
 
                 trkVolume.ValueChanged += (s, e) =>
                 {
                     try
                     {
-                        GameSettings.Volume = trkVolume.Value;
+                        GameSettings.SetVolume(trkVolume.Value); // ключевое изменение
                         lblVolumeValue.Text = GameSettings.Volume + "%";
                     }
                     catch (Exception ex) { MessageBox.Show("Volume change error: " + ex.Message); }
@@ -34,7 +37,7 @@ namespace FlappyBird.App
 
                 btnResetBest.Click += (s, e) =>
                 {
-                    try { File.WriteAllText("best.txt", "0"); lblInfo.Text = "Current Best: 0"; }
+                    try { File.WriteAllText(BestPath, "0"); lblInfo.Text = "Current Best: 0"; }
                     catch (Exception ex) { MessageBox.Show("Reset error: " + ex.Message); }
                 };
 
